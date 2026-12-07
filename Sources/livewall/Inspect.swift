@@ -37,7 +37,8 @@ enum Inspect {
                     if keys.contains(where: { $0.hasSuffix(LiveMetadata.stillTimeKey) }) {
                         // The reader gives the sample's own time; an empty edit at the track's start puts it
                         // later in the movie, so add where the track starts on the movie's timeline.
-                        let start = try await meta.load(.timeRange).start.seconds
+                        let segments = try await meta.load(.segments)
+                        let start = segments.first(where: { !$0.isEmpty })?.timeMapping.target.start.seconds ?? 0
                         stillTimes = try await sampleTimes(meta, in: asset).map { max($0, start) }
                     }
                 }
