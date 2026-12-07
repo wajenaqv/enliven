@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+out*/
+*-live.mov
+*-live.heic
+*-live.jpg
+.DS_Store
