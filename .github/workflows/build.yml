@@ -20,7 +20,8 @@ jobs:
           .build/release/livewall --inspect out2/clip-live.mov out2/clip-live.heic
       - name: Refuses a clip longer than 5 s
         run: "! .build/release/livewall Tests/clip.mp4 --length 6 --no-import --out out3"
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: live-photo
           path: out
