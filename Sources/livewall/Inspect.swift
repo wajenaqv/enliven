@@ -35,7 +35,10 @@ enum Inspect {
                         info = try await countSamples(meta, in: asset)
                     }
                     if keys.contains(where: { $0.hasSuffix(LiveMetadata.stillTimeKey) }) {
-                        stillTimes = try await sampleTimes(meta, in: asset)
+                        // The reader gives the sample's own time; an empty edit at the track's start puts it
+                        // later in the movie, so add where the track starts on the movie's timeline.
+                        let start = try await meta.load(.timeRange).start.seconds
+                        stillTimes = try await sampleTimes(meta, in: asset).map { max($0, start) }
                     }
                 }
                 check(info == frames, "live-photo-info samples: \(info < 0 ? "no track" : String(info)) (one per frame)")
