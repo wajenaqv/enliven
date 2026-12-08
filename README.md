@@ -33,7 +33,9 @@ swift build -c release
 cp .build/release/livewall /usr/local/bin/   # or anywhere on your PATH
 ```
 
-The first time it adds to Photos, macOS asks for permission. It may list your terminal app rather than livewall.
+The first time it adds to Photos, macOS asks for permission, in the name of the app you ran livewall from (Terminal, iTerm, …), not livewall's.
+
+**Run it from Terminal or iTerm.** macOS asks the app that launched livewall for Photos access. Launched from an app that never asks for Photos, such as some code editors or AI coding apps, the import is refused or livewall is stopped with `abort`. Run it from a terminal app, or use `--no-import` and add the two files to Photos yourself.
 
 ## Use
 
