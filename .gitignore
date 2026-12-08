@@ -5,3 +5,4 @@ out*/
 *-live.heic
 *-live.jpg
 .DS_Store
+build/
