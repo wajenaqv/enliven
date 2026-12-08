@@ -1,4 +1,4 @@
-# Builds enliven on a Mac and checks that what it writes has everything the Lock Screen needs.
+# Builds enliven and Enliven.app on a Mac and checks that what it writes has everything the Lock Screen needs.
 name: build
 on:
   push:
@@ -20,6 +20,11 @@ jobs:
           .build/release/enliven --inspect out2/clip-live.mov out2/clip-live.heic
       - name: Refuses a clip longer than 5 s
         run: "! .build/release/enliven Tests/clip.mp4 --length 6 --no-import --out out3"
+      - name: Build the app
+        run: |
+          Scripts/build-app.sh
+          plutil -lint build/Enliven.app/Contents/Info.plist
+          codesign --verify build/Enliven.app
       - if: always()
         uses: actions/upload-artifact@v4
         with:
