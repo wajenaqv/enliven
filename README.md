@@ -8,7 +8,7 @@ Drop videos on the **Enliven** app, pick each one's key photo, and click **Add t
 enliven wave.mp4
 ```
 
-That writes `wave-live.mov` and `wave-live.heic` next to the video and adds them to Photos as one Live Photo. With iCloud Photos it reaches your iPhone by itself. On the phone: **Settings → Wallpaper → Add New Wallpaper → Photos**, pick it, and keep **Live** on. Wake the phone and it moves.
+That writes `wave-live.mov` and `wave-live.heic` next to the video and adds them to Photos as one Live Photo. Get it onto your iPhone (see [Getting it onto the iPhone](#getting-it-onto-the-iphone)), then: **Settings → Wallpaper → Add New Wallpaper → Photos**, pick it, and keep **Live** on. Wake the phone and it moves.
 
 ## Why
 
@@ -49,7 +49,9 @@ swift build -c release --product enliven
 cp .build/release/enliven /usr/local/bin/   # or anywhere on your PATH
 ```
 
-The first time it adds to Photos, macOS asks for permission. It may list your terminal app rather than enliven. If the app you run it from can't use Photos at all (some editors and AI tools get stopped by macOS), use the Enliven app, or Terminal, or `--no-import` and drag the two files into Photos.
+The first time it adds to Photos, macOS asks for permission, in the name of the app you ran enliven from (Terminal, iTerm, …), not enliven's.
+
+**Run it from Terminal or iTerm.** macOS asks the app that launched enliven for Photos access. Launched from an app that never asks for Photos, such as some code editors or AI coding apps, the import is refused or enliven is stopped with `abort`. Run it from a terminal app, use the Enliven app, or use `--no-import` and add the two files to Photos yourself.
 
 ## Use the app
 
@@ -81,6 +83,17 @@ Check a Live Photo you already have:
 ```sh
 enliven --inspect wave-live.mov wave-live.heic
 ```
+
+### Getting it onto the iPhone
+
+A Live Photo is two files, a photo and a movie, that only count as one while they travel together. Send it the Apple way:
+
+- **iCloud Photos**: it syncs by itself. Open it on the phone and check for the **LIVE** label before setting it as wallpaper; if the label is missing, send it again one of the ways below.
+- **AirDrop** from the Photos app on the Mac (Share → AirDrop).
+- **Messages** from the Photos app (Share → Messages), sent as an iMessage (blue), then **Save Image** on the phone.
+- **Shared Albums** in Photos, then **Save to Library** on the phone.
+
+Google Drive, Dropbox, email or the Files app deliver a separate photo and video, and the Lock Screen won't move either.
 
 ### Tips
 
