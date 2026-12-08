@@ -1,6 +1,14 @@
-# Enliven
+<p align="center"><img src="Support/Brand/banner.png" alt="Enliven: bring your Lock Screen to life" width="800"></p>
 
-Bring a short video to life as a Live Photo that the iPhone Lock Screen plays as a moving wallpaper. A Mac app and a command-line tool: free, local, no account, no watermark.
+<h1 align="center">Enliven</h1>
+
+<p align="center"><b>Bring your Lock Screen to life.</b><br>
+Turn any short video into a Live Photo wallpaper that actually moves.<br>
+A Mac app and a command-line tool: free, local, no account, no watermark.</p>
+
+<p align="center"><a href="https://github.com/wajenaqv/enliven/releases/latest"><b>Download for Mac</b></a></p>
+
+<p align="center"><img src="Support/Brand/demo.gif" alt="An iPhone Lock Screen wakes up and its wallpaper of glittering light starts to move" width="260"></p>
 
 Drop videos on the **Enliven** app, pick each one's key photo, and click **Add to Photos**. Or, in Terminal:
 
