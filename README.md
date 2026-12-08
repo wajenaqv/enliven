@@ -38,7 +38,7 @@ Enliven needs a Mac with macOS 13 or later, Apple silicon or Intel.
 
 ### Download the app
 
-1. Download **Enliven-1.0.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest) and open it. You get **Enliven.app**.
+1. Download **Enliven-1.1.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest) and open it. You get **Enliven.app**.
 2. Drag **Enliven.app** into your **Applications** folder.
 3. Open it once the long way. Enliven isn't signed with a paid Apple developer certificate, so the first time, macOS says it can't check it for malware and won't open it. Then:
    - **macOS 15 or later:** click **Done**, open **System Settings → Privacy & Security**, scroll down to the message about Enliven, click **Open Anyway**, and confirm.
@@ -51,7 +51,7 @@ Enliven needs a Mac with macOS 13 or later, Apple silicon or Intel.
 
 ### Download the command-line tool
 
-Download **enliven-cli-1.0.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest), open it, and in Terminal, from the folder it's in:
+Download **enliven-cli-1.1.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest), open it, and in Terminal, from the folder it's in:
 
 ```sh
 xattr -d com.apple.quarantine enliven   # lets macOS run a downloaded tool
