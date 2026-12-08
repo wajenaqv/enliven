@@ -1,16 +1,40 @@
-// `livewall --inspect`: checks a Live Photo's movie (and key photo) for what the Lock Screen needs,
+// `enliven --inspect`: checks a Live Photo's movie (and key photo) for what the Lock Screen needs,
 // as far as anyone outside Apple knows: HEVC, at most 1920 px and 5 s, a live-photo-info sample per
 // frame, a still-image-time sample after 0 s, and the same content identifier in both files.
 import AVFoundation
 import ImageIO
 
-enum Inspect {
-    static func run(movie: URL, photo: URL?) async -> Bool {
-        var ok = true
-        func check(_ pass: Bool, _ text: String) {
-            print("\(pass ? "ok  " : "FAIL") \(text)")
-            if !pass { ok = false }
+public enum Inspect {
+    /// One line of the report: a check that passed or failed, or a note.
+    public struct Line: Hashable, Sendable {
+        public enum Kind: Hashable, Sendable { case pass, fail, note }
+        public let kind: Kind
+        public let text: String
+    }
+
+    public struct Report: Sendable {
+        public var lines: [Line] = []
+        public var ok: Bool { !lines.contains { $0.kind == .fail } }
+        public var summary: String { ok ? "Looks like a Lock Screen Live Photo." : "Something the Lock Screen needs is missing." }
+    }
+
+    /// Prints the report as `enliven --inspect` does; true if every check passed.
+    public static func run(movie: URL, photo: URL?) async -> Bool {
+        let report = await report(movie: movie, photo: photo)
+        for line in report.lines {
+            switch line.kind {
+            case .pass: print("ok   \(line.text)")
+            case .fail: print("FAIL \(line.text)")
+            case .note: print("     \(line.text)")
+            }
         }
+        print(report.summary)
+        return report.ok
+    }
+
+    public static func report(movie: URL, photo: URL?) async -> Report {
+        var report = Report()
+        func check(_ pass: Bool, _ text: String) { report.lines.append(Line(kind: pass ? .pass : .fail, text: text)) }
         do {
             let asset = AVURLAsset(url: movie)
             let duration = try await asset.load(.duration).seconds
@@ -26,7 +50,7 @@ enum Inspect {
                 check(codec == "hvc1" || codec == "hev1", "video codec \(codec) (HEVC)")
                 check(max(size.width, size.height) <= Clip.maxSide, "video \(Int(size.width)) × \(Int(size.height)) (long side at most 1920)")
                 let frames = try await countSamples(track, in: asset)
-                print("     \(frames) video frames")
+                report.lines.append(Line(kind: .note, text: "\(frames) video frames"))
 
                 var info = -1, stillTimes: [Double] = []
                 for meta in try await asset.loadTracks(withMediaType: .metadata) {
@@ -56,25 +80,24 @@ enum Inspect {
         } catch {
             check(false, "couldn't read \(movie.lastPathComponent): \(error.localizedDescription)")
         }
-        print(ok ? "Looks like a Lock Screen Live Photo." : "Something the Lock Screen needs is missing.")
-        return ok
+        return report
     }
 
-    static func contentIdentifier(_ asset: AVAsset) async throws -> String? {
+    public static func contentIdentifier(_ asset: AVAsset) async throws -> String? {
         let items = try await asset.load(.metadata)
         let found = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .quickTimeMetadataContentIdentifier)
         return try await found.first?.load(.stringValue)
     }
 
-    static func identifiers(_ format: CMFormatDescription) -> [String] {
+    public static func identifiers(_ format: CMFormatDescription) -> [String] {
         (CMMetadataFormatDescriptionGetIdentifiers(format) as? [String]) ?? []
     }
 
-    static func countSamples(_ track: AVAssetTrack, in asset: AVAsset) async throws -> Int {
+    public static func countSamples(_ track: AVAssetTrack, in asset: AVAsset) async throws -> Int {
         try await sampleTimes(track, in: asset).count
     }
 
-    static func sampleTimes(_ track: AVAssetTrack, in asset: AVAsset) async throws -> [Double] {
+    public static func sampleTimes(_ track: AVAssetTrack, in asset: AVAsset) async throws -> [Double] {
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
         reader.add(output)
@@ -86,7 +109,7 @@ enum Inspect {
         return times
     }
 
-    static func makerNoteID(_ url: URL) -> String? {
+    public static func makerNoteID(_ url: URL) -> String? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let apple = props[kCGImagePropertyMakerAppleDictionary] as? [String: Any]
@@ -94,7 +117,7 @@ enum Inspect {
         return apple["17"] as? String
     }
 
-    static func fourCC(_ code: FourCharCode) -> String {
+    public static func fourCC(_ code: FourCharCode) -> String {
         String(bytes: [24, 16, 8, 0].map { UInt8((code >> $0) & 0xFF) }, encoding: .ascii) ?? "?"
     }
 }

@@ -5,9 +5,11 @@ import AVFoundation
 import ImageIO
 import UniformTypeIdentifiers
 
-enum Still {
+public enum Still {
     /// From a picture you made yourself (`--still`), else rendered from the clip at the key photo's time.
-    static func write(_ clip: Clip, at time: CMTime, from picture: URL?, id: String, to base: URL) async throws -> URL {
+    /// `warn` hears about a picture whose shape differs from the movie's.
+    public static func write(_ clip: Clip, at time: CMTime, from picture: URL?, id: String, to base: URL,
+                             warn: (String) -> Void = { _ in }) async throws -> URL {
         let image: CGImage
         if let picture {
             guard let source = CGImageSourceCreateWithURL(picture as CFURL, nil),

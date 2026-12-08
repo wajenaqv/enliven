@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.wajenaqv.livewall</string>
+	<string>com.wajenaqv.enliven</string>
 	<key>CFBundleName</key>
-	<string>livewall</string>
+	<string>enliven</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>livewall adds the Live Photos it makes to your Photos library.</string>
+	<string>enliven adds the Live Photos it makes to your Photos library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>livewall adds the Live Photos it makes to your Photos library.</string>
+	<string>enliven adds the Live Photos it makes to your Photos library.</string>
 </dict>
 </plist>

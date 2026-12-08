@@ -2,31 +2,31 @@
 // so its long side is at most 1920 px (the Lock Screen's limit), at 30 frames a second.
 import AVFoundation
 
-struct Failure: Error, CustomStringConvertible {
-    let description: String
-    init(_ description: String) { self.description = description }
+public struct Failure: Error, CustomStringConvertible {
+    public let description: String
+    public init(_ description: String) { self.description = description }
 }
 
-struct Clip {
+public struct Clip {
     /// The Lock Screen won't play a longer movie, or one with a longer side.
-    static let maxSeconds = 5.0
-    static let maxSide: CGFloat = 1920
-    static let fps: Int32 = 30
-    static let frame = CMTime(value: 1, timescale: fps)
+    public static let maxSeconds = 5.0
+    public static let maxSide: CGFloat = 1920
+    public static let fps: Int32 = 30
+    public static let frame = CMTime(value: 1, timescale: fps)
 
-    let composition: AVMutableComposition
-    let track: AVMutableCompositionTrack
-    let duration: CMTime
+    public let composition: AVMutableComposition
+    public let track: AVMutableCompositionTrack
+    public let duration: CMTime
     /// The movie's size, even numbers
-    let size: CGSize
+    public let size: CGSize
     /// The input's upright size, for a sharper key photo
-    let sourceSize: CGSize
+    public let sourceSize: CGSize
     private let transform: CGAffineTransform
     private let upright: CGRect
 
-    var frames: Int { Int((duration.seconds * Double(Clip.fps)).rounded(.down)) }
+    public var frames: Int { Int((duration.seconds * Double(Clip.fps)).rounded(.down)) }
 
-    static func load(_ url: URL, from start: Double, length: Double?) async throws -> Clip {
+    public static func load(_ url: URL, from start: Double, length: Double?) async throws -> Clip {
         let asset = AVURLAsset(url: url)
         guard let source = try await asset.loadTracks(withMediaType: .video).first else {
             throw Failure("\(url.lastPathComponent) has no video")
@@ -58,7 +58,7 @@ struct Clip {
     }
 
     /// Draws the clip upright, filling `renderSize`.
-    func videoComposition(_ renderSize: CGSize) -> AVMutableVideoComposition {
+    public func videoComposition(_ renderSize: CGSize) -> AVMutableVideoComposition {
         let fit = transform
             .concatenating(CGAffineTransform(translationX: -upright.minX, y: -upright.minY))
             .concatenating(CGAffineTransform(scaleX: renderSize.width / abs(upright.width), y: renderSize.height / abs(upright.height)))
@@ -79,12 +79,12 @@ struct Clip {
 
     /// The key photo's frame: the one asked for, else the middle; never in the first 0.5 s (the Lock
     /// Screen refuses a key photo up to about 0.33 s in) and never past the last frame.
-    func keyFrame(at seconds: Double?) -> Int {
+    public func keyFrame(at seconds: Double?) -> Int {
         let last = frames - 1
         let wanted = seconds.map { Int(($0 * Double(Clip.fps)).rounded()) } ?? frames / 2
         return max(min(Int(0.5 * Double(Clip.fps)), last), min(wanted, last))
     }
 }
 
-func even(_ v: CGFloat) -> CGFloat { max(2, (v / 2).rounded(.down) * 2) }
-func fmt(_ v: Double) -> String { String(format: "%.2f", v) }
+public func even(_ v: CGFloat) -> CGFloat { max(2, (v / 2).rounded(.down) * 2) }
+public func fmt(_ v: Double) -> String { String(format: "%.2f", v) }

@@ -3,15 +3,16 @@
 import Foundation
 import Photos
 
-enum Library {
-    static func add(photo: URL, movie: URL) async throws {
+public enum Library {
+    /// Asks once (macOS shows its prompt in the name of the app that asks); true if allowed.
+    public static func mayAdd() async -> Bool {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-        guard status == .authorized || status == .limited else {
-            throw Failure("""
-                livewall may not add to Photos. Allow it in System Settings → Privacy & Security → Photos \
-                (it may be listed under your terminal app), or run with --no-import and add the two files yourself.
-                """)
-        }
+        return status == .authorized || status == .limited
+    }
+
+    /// `denied` is the error thrown when Photos access is refused.
+    public static func add(photo: URL, movie: URL, denied: @autoclosure () -> String) async throws {
+        guard await mayAdd() else { throw Failure(denied()) }
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
             PHPhotoLibrary.shared().performChanges({
                 let request = PHAssetCreationRequest.forAsset()

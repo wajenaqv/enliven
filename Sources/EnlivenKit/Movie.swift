@@ -4,9 +4,9 @@
 import AVFoundation
 import VideoToolbox
 
-enum Movie {
+public enum Movie {
     /// Returns the key photo's time in the movie.
-    static func write(_ clip: Clip, keyFrame: Int, id: String, to url: URL) async throws -> CMTime {
+    public static func write(_ clip: Clip, keyFrame: Int, id: String, to url: URL) async throws -> CMTime {
         try? FileManager.default.removeItem(at: url)
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         writer.metadata = [contentIdentifier(id)]

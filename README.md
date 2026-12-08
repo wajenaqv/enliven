@@ -1,9 +1,11 @@
-# livewall
+# Enliven
 
-Turn a short video into a Live Photo that the iPhone Lock Screen plays as a moving wallpaper. A command-line tool for macOS: free, local, no app, no watermark.
+Bring a short video to life as a Live Photo that the iPhone Lock Screen plays as a moving wallpaper. A Mac app and a command-line tool: free, local, no account, no watermark.
+
+Drop videos on the **Enliven** app, pick each one's key photo, and click **Add to Photos**. Or, in Terminal:
 
 ```sh
-livewall wave.mp4
+enliven wave.mp4
 ```
 
 That writes `wave-live.mov` and `wave-live.heic` next to the video and adds them to Photos as one Live Photo. Get it onto your iPhone (see [Getting it onto the iPhone](#getting-it-onto-the-iphone)), then: **Settings → Wallpaper → Add New Wallpaper → Photos**, pick it, and keep **Live** on. Wake the phone and it moves.
@@ -15,7 +17,7 @@ Photos treats any still and video that share an identifier as a Live Photo. The 
 > **Motion Not Available**
 > Motion from this Live Photo is not supported as a wallpaper.
 
-Most video-to-Live-Photo converters leave those requirements out. livewall writes them:
+Most video-to-Live-Photo converters leave those requirements out. Enliven writes them:
 
 - 8-bit HEVC video (the Lock Screen rejects H.264), at most 1920 px on the long side, at most 5 seconds
 - a `live-photo-info` timed-metadata track with one sample per frame, in the camera's own format
@@ -24,23 +26,62 @@ Most video-to-Live-Photo converters leave those requirements out. livewall write
 
 ## Install
 
-You need a Mac with the Xcode Command Line Tools (`xcode-select --install`).
+Enliven needs a Mac with macOS 13 or later, Apple silicon or Intel.
+
+### Download the app
+
+1. Download **Enliven-1.0.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest) and open it. You get **Enliven.app**.
+2. Drag **Enliven.app** into your **Applications** folder.
+3. Open it once the long way. Enliven isn't signed with a paid Apple developer certificate, so the first time, macOS says it can't check it for malware and won't open it. Then:
+   - **macOS 15 or later:** click **Done**, open **System Settings → Privacy & Security**, scroll down to the message about Enliven, click **Open Anyway**, and confirm.
+   - **macOS 13 or 14:** right-click (or Control-click) **Enliven** in Applications, choose **Open**, then **Open** again.
+
+   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Enliven.app`
+
+   After that it opens like any other app.
+4. The first time you click **Add to Photos**, macOS asks whether **Enliven** may add to your Photos library. Click **Allow**.
+
+### Download the command-line tool
+
+Download **enliven-cli-1.0.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest), open it, and in Terminal, from the folder it's in:
 
 ```sh
-git clone https://github.com/wajenaqv/livewall.git
-cd livewall
-swift build -c release
-cp .build/release/livewall /usr/local/bin/   # or anywhere on your PATH
+xattr -d com.apple.quarantine enliven   # lets macOS run a downloaded tool
+sudo mv enliven /usr/local/bin/          # or anywhere on your PATH
 ```
 
-The first time it adds to Photos, macOS asks for permission, in the name of the app you ran livewall from (Terminal, iTerm, …), not livewall's.
+The first time it adds to Photos, macOS asks for permission, in the name of the app you ran enliven from (Terminal, iTerm, …), not enliven's.
 
-**Run it from Terminal or iTerm.** macOS asks the app that launched livewall for Photos access. Launched from an app that never asks for Photos, such as some code editors or AI coding apps, the import is refused or livewall is stopped with `abort`. Run it from a terminal app, or use `--no-import` and add the two files to Photos yourself.
+**Run it from Terminal or iTerm.** macOS asks the app that launched enliven for Photos access. Launched from an app that never asks for Photos, such as some code editors or AI coding apps, the import is refused or enliven is stopped with `abort`. Run it from a terminal app, use the Enliven app, or use `--no-import` and add the two files to Photos yourself.
 
-## Use
+### Build it yourself
+
+You need the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't needed.
 
 ```sh
-livewall <video> [options]
+git clone https://github.com/wajenaqv/enliven.git
+cd enliven
+Scripts/build-app.sh --install                  # builds Enliven.app and copies it to /Applications
+swift build -c release --product enliven        # builds the command-line tool
+cp .build/release/enliven /usr/local/bin/
+```
+
+An app you build yourself opens without the extra step. macOS may ask for Photos access again after each rebuild. `Scripts/build-app.sh --release` makes the two zips for a release, for Apple silicon and Intel.
+
+## Use the app
+
+- **Drop videos** on the window (or on its Dock icon, or **File → Add Videos…**). Each becomes a row in the list. Drop several to do a batch.
+- **Key photo pictures:** drop a PNG or JPEG along with a video to use it as that video's key photo instead of a frame from the video. It pairs by name: `wave.mp4` with `wave.png`; for AfterGlow downloads, `afterglow-<name>-duo-live-<cover|inner>.mp4` with `afterglow-<name>-duo-pair-<cover|inner>.png` or the same name without `afterglow-`. You can also pick one with **Choose…**.
+- **Key photo at:** the slider sets which frame is the key photo, and the preview shows it. It starts on the last frame and never goes into the first half second. If you use your own picture, it should show the frame at this time.
+- **Clip starts at** appears for videos longer than 5 seconds: the clip is the 5 seconds from there.
+- **Add to Photos** makes the Live Photo, runs the same checks as `enliven --inspect` (green or red), and adds it to Photos only if they all pass. **Add All to Photos** in the toolbar does every row in turn.
+
+The files it makes are kept in `~/Library/Application Support/Enliven`; **Show Files in Finder** opens them.
+
+## Use the command line
+
+```sh
+enliven <video> [options]
 ```
 
 | Option | What it does |
@@ -55,7 +96,7 @@ livewall <video> [options]
 Check a Live Photo you already have:
 
 ```sh
-livewall --inspect wave-live.mov wave-live.heic
+enliven --inspect wave-live.mov wave-live.heic
 ```
 
 ### Getting it onto the iPhone
@@ -76,8 +117,12 @@ Google Drive, Dropbox, email or the Files app deliver a separate photo and video
 - **Make the video the shape of your screen**, so iOS doesn't crop it more than you want. It is scaled to fit 1920 px, never cropped.
 - If the motion still doesn't show, check that **Low Power Mode** and **Settings → Accessibility → Motion → Reduce Motion** are off.
 
+## How it's built
+
+`EnlivenKit` (in `Sources/EnlivenKit`) does the conversion and the checks. The `enliven` command (`Sources/enliven`) and the app (`Sources/EnlivenApp`, SwiftUI) both use it. `Scripts/build-app.sh` builds the app with SwiftPM and wraps it in a bundle with `Support/App-Info.plist`, which carries `NSPhotoLibraryAddUsageDescription`.
+
 ## Credits
 
-Apple doesn't document what the Lock Screen needs. The metadata layout and the camera's reference values were measured on an iPhone by [LivePaper](https://github.com/Yuyang16Z/LivePaper) and written down by [Glitter Live](https://github.com/BuddhaNag12/glitter-live), both MIT. livewall follows their method in its own code; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It was made to put [AfterGlow](https://afterglow.heywajih.com)'s wallpapers on a phone.
+Apple doesn't document what the Lock Screen needs. The metadata layout and the camera's reference values were measured on an iPhone by [LivePaper](https://github.com/Yuyang16Z/LivePaper) and written down by [Glitter Live](https://github.com/BuddhaNag12/glitter-live), both MIT. Enliven follows their method in its own code; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It was made to put [AfterGlow](https://afterglow.heywajih.com)'s wallpapers on a phone.
 
 MIT licence.
