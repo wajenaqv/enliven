@@ -6,7 +6,7 @@
 Turn any short video into a Live Photo wallpaper that actually moves.<br>
 A Mac app and a command-line tool: free, local, no account, no watermark.</p>
 
-<p align="center"><a href="https://github.com/wajenaqv/enliven/releases/latest"><b>Download for Mac</b></a></p>
+<p align="center"><a href="https://github.com/wajenaqv/enliven/releases/latest"><b>Download for Mac</b></a> · <a href="https://github.com/wajenaqv/enliven-ios"><b>Enliven for iPhone</b></a></p>
 
 <p align="center"><img src="Support/Brand/demo.gif" alt="An iPhone Lock Screen wakes up and its wallpaper of glittering light starts to move" width="260"></p>
 
