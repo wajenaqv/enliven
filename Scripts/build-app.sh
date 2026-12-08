@@ -16,11 +16,16 @@ build() {
     if [ "$mode" = "--release" ]; then
         out="build/universal"
         mkdir -p "$out"
+        # Copy each architecture's binary as soon as it's built: depending on the toolchain, both
+        # land in the same folder (.build/out/Products/Release with Xcode 26's), so the second
+        # build would overwrite the first.
         for arch in arm64 x86_64; do
             swift build -c release --product "$1" --triple "$arch-apple-macosx13.0" >&2
+            bin="$(swift build -c release --product "$1" --triple "$arch-apple-macosx13.0" --show-bin-path)"
+            cp "$bin/$1" "$out/$1-$arch"
+            [ "$(lipo -archs "$out/$1-$arch")" = "$arch" ] || { echo "$1 for $arch came out as $(lipo -archs "$out/$1-$arch")" >&2; exit 1; }
         done
-        lipo -create -output "$out/$1" \
-            ".build/arm64-apple-macosx/release/$1" ".build/x86_64-apple-macosx/release/$1"
+        lipo -create -output "$out/$1" "$out/$1-arm64" "$out/$1-x86_64"
         echo "$out/$1"
     else
         swift build -c release --product "$1" >&2
