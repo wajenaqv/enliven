@@ -58,8 +58,10 @@ struct ContentView: View {
 private struct DropHint: View {
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "livephoto").font(.system(size: 56)).foregroundStyle(.secondary)
-            Text("Drop videos to bring them to life").font(.title2)
+            Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 96, height: 96)
+            Text("Bring your Lock Screen to life").font(.title2.bold())
+            Text("Drop short videos here. Each becomes a Live Photo wallpaper that moves.")
+                .foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text("Add a PNG or JPEG with the same name (or an AfterGlow \"-pair-\" picture) to use it as the key photo.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
         }
