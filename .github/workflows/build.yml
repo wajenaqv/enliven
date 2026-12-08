@@ -1,4 +1,4 @@
-# Builds livewall on a Mac and checks that what it writes has everything the Lock Screen needs.
+# Builds enliven on a Mac and checks that what it writes has everything the Lock Screen needs.
 name: build
 on:
   push:
@@ -11,15 +11,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift build -c release
       - name: Make a Live Photo from the test clip
-        run: .build/release/livewall Tests/clip.mp4 --no-import --out out
+        run: .build/release/enliven Tests/clip.mp4 --no-import --out out
       - name: Check it
-        run: .build/release/livewall --inspect out/clip-live.mov out/clip-live.heic
+        run: .build/release/enliven --inspect out/clip-live.mov out/clip-live.heic
       - name: Key photo at 1.5 s
         run: |
-          .build/release/livewall Tests/clip.mp4 --key 1.5 --no-import --out out2
-          .build/release/livewall --inspect out2/clip-live.mov out2/clip-live.heic
+          .build/release/enliven Tests/clip.mp4 --key 1.5 --no-import --out out2
+          .build/release/enliven --inspect out2/clip-live.mov out2/clip-live.heic
       - name: Refuses a clip longer than 5 s
-        run: "! .build/release/livewall Tests/clip.mp4 --length 6 --no-import --out out3"
+        run: "! .build/release/enliven Tests/clip.mp4 --length 6 --no-import --out out3"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

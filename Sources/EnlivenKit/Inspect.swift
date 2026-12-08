@@ -1,4 +1,4 @@
-// `livewall --inspect`: checks a Live Photo's movie (and key photo) for what the Lock Screen needs,
+// `enliven --inspect`: checks a Live Photo's movie (and key photo) for what the Lock Screen needs,
 // as far as anyone outside Apple knows: HEVC, at most 1920 px and 5 s, a live-photo-info sample per
 // frame, a still-image-time sample after 0 s, and the same content identifier in both files.
 import AVFoundation
@@ -6,19 +6,19 @@ import ImageIO
 
 public enum Inspect {
     /// One line of the report: a check that passed or failed, or a note.
-    public struct Line: Hashable {
-        public enum Kind: Hashable { case pass, fail, note }
+    public struct Line: Hashable, Sendable {
+        public enum Kind: Hashable, Sendable { case pass, fail, note }
         public let kind: Kind
         public let text: String
     }
 
-    public struct Report {
+    public struct Report: Sendable {
         public var lines: [Line] = []
         public var ok: Bool { !lines.contains { $0.kind == .fail } }
         public var summary: String { ok ? "Looks like a Lock Screen Live Photo." : "Something the Lock Screen needs is missing." }
     }
 
-    /// Prints the report as `livewall --inspect` does; true if every check passed.
+    /// Prints the report as `enliven --inspect` does; true if every check passed.
     public static func run(movie: URL, photo: URL?) async -> Bool {
         let report = await report(movie: movie, photo: photo)
         for line in report.lines {

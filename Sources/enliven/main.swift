@@ -1,13 +1,13 @@
-// livewall: turns a short video into a Live Photo that the iPhone Lock Screen plays as a moving
-// wallpaper, and adds it to Photos. `livewall --help` for how to use it.
+// enliven: turns a short video into a Live Photo that the iPhone Lock Screen plays as a moving
+// wallpaper, and adds it to Photos. `enliven --help` for how to use it.
 import AVFoundation
 import Foundation
-import LivewallKit
+import EnlivenKit
 
 let help = """
-    livewall: make a Live Photo the iPhone Lock Screen will play as a wallpaper.
+    enliven: make a Live Photo the iPhone Lock Screen will play as a wallpaper.
 
-      livewall <video> [options]
+      enliven <video> [options]
 
       --still <picture>   the key photo: a PNG or JPEG of the frame the clip shows at --key
                           (same shape as the video, may be larger). Without it, the frame is
@@ -19,13 +19,13 @@ let help = """
       --out <folder>      where the key photo and the movie go. Default: the video's folder.
       --no-import         only write the files; don't add the Live Photo to Photos.
 
-      livewall --inspect <movie.mov> [<photo.heic>]
+      enliven --inspect <movie.mov> [<photo.heic>]
                           check a Live Photo's movie (and key photo) for what the Lock Screen needs.
 
     The movie is 8-bit HEVC at 30 frames a second, at most 1920 px on its long side.
     """
 
-func warn(_ text: String) { FileHandle.standardError.write(Data("livewall: \(text)\n".utf8)) }
+func warn(_ text: String) { FileHandle.standardError.write(Data("enliven: \(text)\n".utf8)) }
 func fail(_ text: String) -> Never { warn(text); exit(1) }
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -83,7 +83,7 @@ do {
         """)
     if importing {
         try await Library.add(photo: made.photo, movie: made.movie, denied: """
-            livewall may not add to Photos. Allow it in System Settings → Privacy & Security → Photos \
+            enliven may not add to Photos. Allow it in System Settings → Privacy & Security → Photos \
             (it may be listed under your terminal app), or run with --no-import and add the two files yourself.
             """)
         print("Added to Photos as a Live Photo. On the iPhone: Settings → Wallpaper → Add New Wallpaper → Photos.")

@@ -1,9 +1,9 @@
-# livewall
+# Enliven
 
 Turn a short video into a Live Photo that the iPhone Lock Screen plays as a moving wallpaper. A command-line tool for macOS: free, local, no app, no watermark.
 
 ```sh
-livewall wave.mp4
+enliven wave.mp4
 ```
 
 That writes `wave-live.mov` and `wave-live.heic` next to the video and adds them to Photos as one Live Photo. With iCloud Photos it reaches your iPhone by itself. On the phone: **Settings → Wallpaper → Add New Wallpaper → Photos**, pick it, and keep **Live** on. Wake the phone and it moves.
@@ -15,7 +15,7 @@ Photos treats any still and video that share an identifier as a Live Photo. The 
 > **Motion Not Available**
 > Motion from this Live Photo is not supported as a wallpaper.
 
-Most video-to-Live-Photo converters leave those requirements out. livewall writes them:
+Most video-to-Live-Photo converters leave those requirements out. enliven writes them:
 
 - 8-bit HEVC video (the Lock Screen rejects H.264), at most 1920 px on the long side, at most 5 seconds
 - a `live-photo-info` timed-metadata track with one sample per frame, in the camera's own format
@@ -27,18 +27,18 @@ Most video-to-Live-Photo converters leave those requirements out. livewall write
 You need a Mac with the Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
-git clone https://github.com/wajenaqv/livewall.git
-cd livewall
+git clone https://github.com/wajenaqv/enliven.git
+cd enliven
 swift build -c release
-cp .build/release/livewall /usr/local/bin/   # or anywhere on your PATH
+cp .build/release/enliven /usr/local/bin/   # or anywhere on your PATH
 ```
 
-The first time it adds to Photos, macOS asks for permission. It may list your terminal app rather than livewall.
+The first time it adds to Photos, macOS asks for permission. It may list your terminal app rather than enliven.
 
 ## Use
 
 ```sh
-livewall <video> [options]
+enliven <video> [options]
 ```
 
 | Option | What it does |
@@ -53,7 +53,7 @@ livewall <video> [options]
 Check a Live Photo you already have:
 
 ```sh
-livewall --inspect wave-live.mov wave-live.heic
+enliven --inspect wave-live.mov wave-live.heic
 ```
 
 ### Tips
@@ -65,6 +65,6 @@ livewall --inspect wave-live.mov wave-live.heic
 
 ## Credits
 
-Apple doesn't document what the Lock Screen needs. The metadata layout and the camera's reference values were measured on an iPhone by [LivePaper](https://github.com/Yuyang16Z/LivePaper) and written down by [Glitter Live](https://github.com/BuddhaNag12/glitter-live), both MIT. livewall follows their method in its own code; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It was made to put [AfterGlow](https://afterglow.heywajih.com)'s wallpapers on a phone.
+Apple doesn't document what the Lock Screen needs. The metadata layout and the camera's reference values were measured on an iPhone by [LivePaper](https://github.com/Yuyang16Z/LivePaper) and written down by [Glitter Live](https://github.com/BuddhaNag12/glitter-live), both MIT. enliven follows their method in its own code; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). It was made to put [AfterGlow](https://afterglow.heywajih.com)'s wallpapers on a phone.
 
 MIT licence.

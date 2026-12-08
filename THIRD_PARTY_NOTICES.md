@@ -1,6 +1,6 @@
 # Third-party notices
 
-`Sources/livewall/Metadata.swift` reproduces the Live Photo metadata layout and the camera's reference values (`cameraSetup`, `cameraInfo`) as measured by LivePaper and written down by Glitter Live. The rest of livewall is its own code, following the method Glitter Live describes.
+`Sources/enliven/Metadata.swift` reproduces the Live Photo metadata layout and the camera's reference values (`cameraSetup`, `cameraInfo`) as measured by LivePaper and written down by Glitter Live. The rest of enliven is its own code, following the method Glitter Live describes.
 
 ## LivePaper
 

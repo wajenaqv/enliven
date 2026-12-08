@@ -3,7 +3,7 @@
 import AVFoundation
 import Foundation
 
-public struct LivePhoto {
+public struct LivePhoto: Sendable {
     public let movie: URL
     public let photo: URL
     /// The key photo's time in the movie
