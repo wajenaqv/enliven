@@ -1,27 +1,58 @@
 #!/bin/sh
 # Builds Enliven.app with only the Xcode Command Line Tools: SwiftPM compiles the app, this wraps it
 # in a bundle with its Info.plist (so macOS asks for Photos access in Enliven's name) and signs it
-# ad hoc so it runs on this Mac.
-#   Scripts/build-app.sh            → build/Enliven.app
+# ad hoc.
+#   Scripts/build-app.sh            → build/Enliven.app, for this Mac
 #   Scripts/build-app.sh --install  → also copies it to /Applications
+#   Scripts/build-app.sh --release  → for Apple silicon and Intel, zipped for a GitHub release:
+#                                     build/Enliven-<version>.zip and build/enliven-cli-<version>.zip
 set -eu
 cd "$(dirname "$0")/.."
+mode="${1:-}"
+version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Support/App-Info.plist)"
 
-swift build -c release --product EnlivenApp
-bin="$(swift build -c release --show-bin-path)"
+# Builds a product; for --release, for both architectures joined into one binary. Prints its path.
+build() {
+    if [ "$mode" = "--release" ]; then
+        out="build/universal"
+        mkdir -p "$out"
+        for arch in arm64 x86_64; do
+            swift build -c release --product "$1" --triple "$arch-apple-macosx13.0" >&2
+        done
+        lipo -create -output "$out/$1" \
+            ".build/arm64-apple-macosx/release/$1" ".build/x86_64-apple-macosx/release/$1"
+        echo "$out/$1"
+    else
+        swift build -c release --product "$1" >&2
+        echo "$(swift build -c release --show-bin-path)/$1"
+    fi
+}
 
 app=build/Enliven.app
+binary="$(build EnlivenApp)"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin/EnlivenApp" "$app/Contents/MacOS/EnlivenApp"
+cp "$binary" "$app/Contents/MacOS/EnlivenApp"
 cp Support/App-Info.plist "$app/Contents/Info.plist"
 [ -f Support/AppIcon.icns ] && cp Support/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 codesign --force --sign - --timestamp=none "$app"
-echo "Built $app"
+echo "Built $app ($(lipo -archs "$app/Contents/MacOS/EnlivenApp"))"
 
-if [ "${1:-}" = "--install" ]; then
+case "$mode" in
+--install)
     rm -rf /Applications/Enliven.app
     cp -R "$app" /Applications/
     echo "Installed /Applications/Enliven.app"
-fi
+    ;;
+--release)
+    rm -f build/Enliven-*.zip build/enliven-cli-*.zip
+    # ditto keeps the bundle's signature and extended attributes intact.
+    ditto -c -k --keepParent "$app" "build/Enliven-$version.zip"
+    cli="$(build enliven)"
+    codesign --force --sign - --timestamp=none "$cli"
+    rm -rf build/cli && mkdir -p build/cli && cp "$cli" build/cli/enliven
+    (cd build/cli && zip -q "../enliven-cli-$version.zip" enliven)
+    echo "Zipped build/Enliven-$version.zip and build/enliven-cli-$version.zip"
+    ;;
+esac

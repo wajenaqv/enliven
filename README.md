@@ -26,32 +26,47 @@ Most video-to-Live-Photo converters leave those requirements out. Enliven writes
 
 ## Install
 
-You need a Mac with macOS 13 or later and the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't needed.
+Enliven needs a Mac with macOS 13 or later, Apple silicon or Intel.
+
+### Download the app
+
+1. Download **Enliven-1.0.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest) and open it. You get **Enliven.app**.
+2. Drag **Enliven.app** into your **Applications** folder.
+3. Open it once the long way. Enliven isn't signed with a paid Apple developer certificate, so the first time, macOS says it can't check it for malware and won't open it. Then:
+   - **macOS 15 or later:** click **Done**, open **System Settings → Privacy & Security**, scroll down to the message about Enliven, click **Open Anyway**, and confirm.
+   - **macOS 13 or 14:** right-click (or Control-click) **Enliven** in Applications, choose **Open**, then **Open** again.
+
+   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Enliven.app`
+
+   After that it opens like any other app.
+4. The first time you click **Add to Photos**, macOS asks whether **Enliven** may add to your Photos library. Click **Allow**.
+
+### Download the command-line tool
+
+Download **enliven-cli-1.0.zip** from the [latest release](https://github.com/wajenaqv/enliven/releases/latest), open it, and in Terminal, from the folder it's in:
 
 ```sh
-git clone https://github.com/wajenaqv/enliven.git
-cd enliven
-```
-
-### The app
-
-```sh
-Scripts/build-app.sh             # makes build/Enliven.app
-Scripts/build-app.sh --install   # and copies it to /Applications
-```
-
-The first time it adds to Photos, macOS asks whether **Enliven** may add to your library. Because it's built and signed on your own Mac (ad hoc), macOS may ask again after you rebuild it.
-
-### The command-line tool
-
-```sh
-swift build -c release --product enliven
-cp .build/release/enliven /usr/local/bin/   # or anywhere on your PATH
+xattr -d com.apple.quarantine enliven   # lets macOS run a downloaded tool
+sudo mv enliven /usr/local/bin/          # or anywhere on your PATH
 ```
 
 The first time it adds to Photos, macOS asks for permission, in the name of the app you ran enliven from (Terminal, iTerm, …), not enliven's.
 
 **Run it from Terminal or iTerm.** macOS asks the app that launched enliven for Photos access. Launched from an app that never asks for Photos, such as some code editors or AI coding apps, the import is refused or enliven is stopped with `abort`. Run it from a terminal app, use the Enliven app, or use `--no-import` and add the two files to Photos yourself.
+
+### Build it yourself
+
+You need the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't needed.
+
+```sh
+git clone https://github.com/wajenaqv/enliven.git
+cd enliven
+Scripts/build-app.sh --install                  # builds Enliven.app and copies it to /Applications
+swift build -c release --product enliven        # builds the command-line tool
+cp .build/release/enliven /usr/local/bin/
+```
+
+An app you build yourself opens without the extra step. macOS may ask for Photos access again after each rebuild. `Scripts/build-app.sh --release` makes the two zips for a release, for Apple silicon and Intel.
 
 ## Use the app
 
